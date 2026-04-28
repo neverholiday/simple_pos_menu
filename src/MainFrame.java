@@ -11,14 +11,6 @@ public class MainFrame extends JFrame {
             new Product("Americano", 55, "🫖"),
             new Product("Latte", 65, "🥛"),
             new Product("Cappuccino", 65, "☕"),
-            new Product("Mocha", 70, "🍫"),
-            new Product("Green Tea", 50, "🍵"),
-            new Product("Thai Tea", 55, "🧋"),
-            new Product("Croissant", 60, "🥐"),
-            new Product("Sandwich", 80, "🥪"),
-            new Product("Waffle", 75, "🧇"),
-            new Product("Cheesecake", 90, "🍰"),
-            new Product("Soda", 40, "🥤"),
     };
 
     // ── Order state { productName -> quantity }
@@ -36,26 +28,29 @@ public class MainFrame extends JFrame {
         setLocationRelativeTo(null);
         setLayout(new BorderLayout());
 
-        add(buildMenuPanel(), BorderLayout.CENTER);
-        add(buildOrderPanel(), BorderLayout.EAST);
+        JPanel mainPanel = new JPanel(new GridLayout(0, 2, 15, 15));
+        mainPanel.setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
 
+        mainPanel.add(buildMenuPanel());
+        mainPanel.add(buildOrderPanel());
+
+        this.add(mainPanel);
+
+        refreshOrder();
         setVisible(true);
     }
 
     // ─────────────────────────────────────────
     // LEFT — menu grid
     // ─────────────────────────────────────────
-    private JScrollPane buildMenuPanel() {
-        JPanel gridPanel = new JPanel(new GridLayout(0, 3, 15, 15));
+    private JPanel buildMenuPanel() {
+        JPanel gridPanel = new JPanel(new GridLayout(0, 2, 15, 15));
         gridPanel.setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
 
         for (Product product : PRODUCTS) {
             gridPanel.add(createProductCard(product));
         }
-
-        JScrollPane scrollPane = new JScrollPane(gridPanel);
-        scrollPane.setBorder(null);
-        return scrollPane;
+        return gridPanel;
     }
 
     private JPanel createProductCard(Product product) {
@@ -101,60 +96,43 @@ public class MainFrame extends JFrame {
     // ─────────────────────────────────────────
     private JPanel buildOrderPanel() {
         JPanel panel = new JPanel(new BorderLayout());
-        panel.setPreferredSize(new Dimension(260, 0));
-        panel.setBorder(BorderFactory.createMatteBorder(0, 1, 0, 0, Color.LIGHT_GRAY));
-        panel.setBackground(Color.WHITE);
 
         // Title
         JLabel title = new JLabel("Current Order");
         title.setFont(new Font("Arial", Font.BOLD, 16));
-        title.setBorder(BorderFactory.createEmptyBorder(15, 15, 10, 15));
         panel.add(title, BorderLayout.NORTH);
 
         // Scrollable order list
         orderListPanel = new JPanel();
+
+        // BoxLayout is vertical box layout to add product to the order list panel.
         orderListPanel.setLayout(new BoxLayout(orderListPanel, BoxLayout.Y_AXIS));
         orderListPanel.setBackground(Color.WHITE);
         orderListPanel.setBorder(BorderFactory.createEmptyBorder(0, 10, 0, 10));
 
-        JScrollPane scroll = new JScrollPane(orderListPanel,
-                ScrollPaneConstants.VERTICAL_SCROLLBAR_AS_NEEDED,
-                ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
-        scroll.setBorder(null);
-        panel.add(scroll, BorderLayout.CENTER);
+        panel.add(orderListPanel, BorderLayout.CENTER);
 
         // Bottom: total + buttons
-        JPanel bottom = new JPanel(new BorderLayout(0, 8));
-        bottom.setBackground(Color.WHITE);
-        bottom.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createMatteBorder(1, 0, 0, 0, Color.LIGHT_GRAY),
-                BorderFactory.createEmptyBorder(10, 15, 15, 15)));
+        JPanel bottom = new JPanel(new GridLayout(2, 0, 10, 10));
 
         totalLabel = new JLabel("Total: ฿ 0");
         totalLabel.setFont(new Font("Arial", Font.BOLD, 15));
-        bottom.add(totalLabel, BorderLayout.NORTH);
+        bottom.add(totalLabel);
 
         JPanel btnRow = new JPanel(new GridLayout(1, 2, 8, 0));
-        btnRow.setOpaque(false);
 
         JButton clearBtn = new JButton("Clear");
-        clearBtn.setBackground(new Color(0, 0, 0));
-        clearBtn.setForeground(Color.BLACK);
-        clearBtn.setFocusPainted(false);
         clearBtn.addActionListener(e -> {
             order.clear();
             refreshOrder();
         });
 
         JButton payBtn = new JButton("Pay");
-        payBtn.setBackground(new Color(0, 0, 0));
-        payBtn.setForeground(Color.BLACK);
-        payBtn.setFocusPainted(false);
         payBtn.addActionListener(e -> processPayment());
 
         btnRow.add(clearBtn);
         btnRow.add(payBtn);
-        bottom.add(btnRow, BorderLayout.SOUTH);
+        bottom.add(btnRow);
 
         panel.add(bottom, BorderLayout.SOUTH);
         return panel;
